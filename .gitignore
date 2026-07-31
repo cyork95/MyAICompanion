@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+web-client/node_modules/
+
+# Production builds
+dist/
+web-client/dist/
+
+# Local env files
+.env
+.env.local
+web-client/.env
+web-client/.env.local
+
+# Puppeteer/Playwright test recordings
+web-client/recordings/
+web-client/record/
+
+# OS/System files
+.DS_Store
+Thumbs.db

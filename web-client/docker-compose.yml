@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  web-client:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=${VITE_API_URL:-https://ai.yorkdevelops.com/api}
+        - VITE_API_KEY=${VITE_API_KEY}
+        - VITE_DEFAULT_MODEL=${VITE_DEFAULT_MODEL:-llama3}
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
