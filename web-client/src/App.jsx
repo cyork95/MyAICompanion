@@ -54,6 +54,7 @@ export default function App() {
   const [showKeyModal, setShowKeyModal] = useState(false);
 
   const feedEndRef = useRef(null);
+  const firstUpdateRef = useRef(true);
 
   // Check if API Key is configured on mount, if not prompt the user
   useEffect(() => {
@@ -95,6 +96,8 @@ export default function App() {
   }, []);  // Synchronize CSS theme and backend API target model when companion changes
   useEffect(() => {
     const root = document.documentElement;
+    let welcomeMsg = '';
+
     if (companionType === 'riven') {
       root.style.setProperty('--active-primary', 'var(--riven-primary)');
       root.style.setProperty('--active-glow', 'var(--riven-glow)');
@@ -106,6 +109,7 @@ export default function App() {
       
       // Auto-target Cephalon Riven backend model
       setActiveModel('riven-google');
+      welcomeMsg = "Operator! Riven is online and ready. How may this humble Cephalon assist your quest... I mean, your coding today?";
     } else {
       root.style.setProperty('--active-primary', 'var(--vesper-primary)');
       root.style.setProperty('--active-glow', 'var(--vesper-glow)');
@@ -117,7 +121,18 @@ export default function App() {
       
       // Auto-target Cephalon Vesper backend model
       setActiveModel('vesper-rogue');
+      welcomeMsg = "Ah, Hunter. I am Cephalon Vesper. Together we shall synthesize knowledge. What target shall we investigate?";
     }
+
+    if (firstUpdateRef.current) {
+      firstUpdateRef.current = false;
+    } else {
+      // Clear conversation and set new welcome message on manual switch
+      setMessages([
+        { id: 'welcome', role: 'assistant', content: welcomeMsg }
+      ]);
+    }
+
     localStorage.setItem('cephalon_type', companionType);
   }, [companionType]);
   // Persist messages and configurations
@@ -364,6 +379,15 @@ export default function App() {
 
             <button 
               className="action-btn" 
+              onClick={() => setShowKeyModal(true)}
+              title="Manage API Token Credentials"
+              style={{ padding: '0.5rem' }}
+            >
+              <Key size={18} />
+            </button>
+
+            <button 
+              className="action-btn" 
               onClick={() => setShowSettings(!showSettings)}
               title="Toggle Configuration Panel"
               style={{ padding: '0.5rem' }}
@@ -442,39 +466,12 @@ export default function App() {
               </div>
 
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                  <h3 className="orbitron-font" style={{ fontSize: '0.9rem', color: 'var(--active-primary)' }}>
-                    ACTIVE MODEL
-                  </h3>
-                  <button 
-                    onClick={fetchModels} 
-                    className="action-btn"
-                    style={{ padding: '0.25rem', border: 'none', background: 'transparent' }}
-                    disabled={modelsLoading}
-                    title="Reload available models"
-                  >
-                    <RefreshCw size={14} className={modelsLoading ? 'spin-anim' : ''} />
-                  </button>
+                <h3 className="orbitron-font" style={{ fontSize: '0.9rem', color: 'var(--active-primary)', marginBottom: '0.5rem' }}>
+                  ACTIVE MODEL
+                </h3>
+                <div className="text-input mono-font" style={{ background: 'rgba(0,0,0,0.4)', padding: '0.65rem 1rem', borderRadius: '8px', fontSize: '0.9rem', color: '#fff', border: '1px solid var(--active-border)' }}>
+                  {activeModel}
                 </div>
-                {models.length > 0 ? (
-                  <select 
-                    className="settings-select" 
-                    value={activeModel} 
-                    onChange={(e) => setActiveModel(e.target.value)}
-                    style={{ width: '100%' }}
-                  >
-                    {!models.some(m => m.id === activeModel) && (
-                      <option value={activeModel}>{activeModel} (Cephalon Direct)</option>
-                    )}
-                    {models.map(model => (
-                      <option key={model.id} value={model.id}>{model.id}</option>
-                    ))}
-                  </select>
-                ) : (
-                  <div style={{ fontSize: '0.8rem', opacity: 0.5, fontStyle: 'italic' }}>
-                    {modelsLoading ? "Fetching models..." : "No models found. Check endpoint/token."}
-                  </div>
-                )}
               </div>
 
               <div>
@@ -551,24 +548,6 @@ export default function App() {
 
         </div>
       </div>
-
-      {/* Floating API Key Config Button */}
-      <button 
-        className="action-btn interactive" 
-        onClick={() => setShowKeyModal(true)}
-        style={{ 
-          position: 'fixed', 
-          bottom: '1.5rem', 
-          left: '1.5rem', 
-          zIndex: 100, 
-          borderRadius: '50%', 
-          padding: '0.85rem',
-          boxShadow: '0 0 15px var(--active-glow)'
-        }}
-        title="Manage API Token Credentials"
-      >
-        <Key size={20} />
-      </button>
 
       {/* Authentication Key Modal */}
       {showKeyModal && (
